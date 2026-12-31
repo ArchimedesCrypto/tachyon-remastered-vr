@@ -1,0 +1,45 @@
+{
+  "comfortRule": "HMD head rotation NEVER drives Tachyon's 2D forward camera by default. Look around the stationary 3D cockpit independently.",
+  "defaultPreset": "ultra_comfort",
+  "presets": {
+    "ultra_comfort": {
+      "stationaryCockpit": true,
+      "coupleHmdToGameCamera": false,
+      "screenDistanceMeters": 1.25,
+      "screenWidthMeters": 1.95,
+      "screenArcDegrees": 95.0,
+      "screenVerticalFovScale": 1.0,
+      "vignetteOnRollStrength": 0.35,
+      "vignetteOnBoostStrength": 0.25,
+      "cockpitShakeScale": 0.15,
+      "starbaseScreenDistanceMeters": 2.2,
+      "starbaseScreenArcDegrees": 65.0
+    },
+    "balanced_pod": {
+      "stationaryCockpit": true,
+      "coupleHmdToGameCamera": false,
+      "screenDistanceMeters": 1.12,
+      "screenWidthMeters": 2.15,
+      "screenArcDegrees": 108.0,
+      "screenVerticalFovScale": 1.0,
+      "vignetteOnRollStrength": 0.18,
+      "vignetteOnBoostStrength": 0.12,
+      "cockpitShakeScale": 0.35,
+      "starbaseScreenDistanceMeters": 2.2,
+      "starbaseScreenArcDegrees": 65.0
+    },
+    "immersion": {
+      "stationaryCockpit": true,
+      "coupleHmdToGameCamera": false,
+      "screenDistanceMeters": 1.0,
+      "screenWidthMeters": 2.35,
+      "screenArcDegrees": 118.0,
+      "screenVerticalFovScale": 1.0,
+      "vignetteOnRollStrength": 0.0,
+      "vignetteOnBoostStrength": 0.0,
+      "cockpitShakeScale": 0.65,
+      "starbaseScreenDistanceMeters": 2.2,
+      "starbaseScreenArcDegrees": 65.0
+    }
+  }
+}

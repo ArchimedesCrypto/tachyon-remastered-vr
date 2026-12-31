@@ -1,0 +1,75 @@
+cmake_minimum_required(VERSION 3.25)
+project(TachyonVR LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(target_arch x64)
+    set(TTF_VR_BUILD_RUNTIME_X64 ON)
+    set(TTF_VR_BUILD_BRIDGE_X86 OFF)
+elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    set(target_arch x86)
+    set(TTF_VR_BUILD_RUNTIME_X64 OFF)
+    set(TTF_VR_BUILD_BRIDGE_X86 ON)
+else()
+    message(FATAL_ERROR "Unsupported pointer size: ${CMAKE_SIZEOF_VOID_P}")
+endif()
+if(DEFINED TTF_VR_ARCH AND NOT TTF_VR_ARCH STREQUAL target_arch)
+    message(FATAL_ERROR "Expected ${TTF_VR_ARCH}, got ${target_arch}. Use tools/build.ps1 with -Clean.")
+endif()
+message(STATUS "Tachyon VR target: ${target_arch}")
+
+add_library(ttf_vr_headers INTERFACE)
+target_include_directories(ttf_vr_headers INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_compile_definitions(ttf_vr_headers INTERFACE NOMINMAX WIN32_LEAN_AND_MEAN)
+if(MSVC)
+    target_compile_options(ttf_vr_headers INTERFACE /W4 /permissive-)
+endif()
+
+option(BUILD_TESTING "Build Tachyon VR tests" ON)
+enable_testing()
+
+# Leave the option uncached until the runtime arrives, unless explicitly requested.
+if(TTF_VR_BUILD_RUNTIME_X64 AND (TTF_VR_FETCH_DEPS OR EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/runtime_x64/CMakeLists.txt"))
+    option(TTF_VR_FETCH_DEPS "Download pinned OpenXR, cgltf and JSON dependencies" ON)
+    if(TTF_VR_FETCH_DEPS)
+        include(FetchContent)
+        set(BUILD_API_LAYERS OFF CACHE BOOL "" FORCE)
+        set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
+        set(BUILD_CONFORMANCE_TESTS OFF CACHE BOOL "" FORCE)
+        set(DYNAMIC_LOADER OFF CACHE BOOL "" FORCE)
+        set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
+        FetchContent_Declare(openxr
+            URL https://codeload.github.com/KhronosGroup/OpenXR-SDK/tar.gz/refs/tags/release-1.1.43
+            URL_HASH SHA256=fd0834e4bc75c935248d82ac044f472ab3af4d8ff3b191a3ccace3436975a4cf)
+        FetchContent_Declare(cgltf
+            URL https://codeload.github.com/jkuhlmann/cgltf/tar.gz/refs/tags/v1.15
+            URL_HASH SHA256=84e352092e5cd6aab7f66de62ddb66beb5e6f18d412ca9d12950d7a55bfef25a)
+        FetchContent_Declare(nlohmann_json
+            URL https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.11.3
+            URL_HASH SHA256=0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406)
+        FetchContent_MakeAvailable(openxr cgltf nlohmann_json)
+        set(CGLTF_INCLUDE_DIR "${cgltf_SOURCE_DIR}")
+    else()
+        find_package(OpenXR CONFIG REQUIRED)
+        find_package(nlohmann_json CONFIG REQUIRED)
+        find_path(CGLTF_INCLUDE_DIR cgltf.h REQUIRED)
+    endif()
+    add_library(cgltf INTERFACE)
+    target_include_directories(cgltf SYSTEM INTERFACE "${CGLTF_INCLUDE_DIR}")
+    add_library(cgltf::cgltf ALIAS cgltf)
+endif()
+
+# Apply the shared include path and compiler settings only to project targets.
+link_libraries(ttf_vr_headers)
+if(TTF_VR_BUILD_RUNTIME_X64 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/runtime_x64/CMakeLists.txt")
+    add_subdirectory(runtime_x64)
+endif()
+if(TTF_VR_BUILD_BRIDGE_X86 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/bridge_x86/CMakeLists.txt")
+    add_subdirectory(bridge_x86)
+endif()
+if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")
+    add_subdirectory(tests)
+endif()

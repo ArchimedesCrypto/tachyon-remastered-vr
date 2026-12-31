@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "source": "Retail TACHMAN.PDF pp. 40, 42-45 and TACHKEY.PDF. US keyboard, decimal Win32 VK and DirectInput DIK, zero-based joystick buttons.",
+  "customization": "Edit config/action_map.json to match your retail Tachyon.cfg and in-game bindings. The remaps are optional examples only. Update key, vk and dik together. Null codes send no keyboard input.",
+  "slide": "Retail Q (JoyBtn3) holds the current trajectory. It is distinct from directional strafe.",
+  "actions": [
+    {"actionBit": "FirePrimary", "bit": 0, "type": "momentary", "key": "Space", "vk": 32, "dik": 57, "cockpitNode": "STICK_GRIP", "stickControl": "trigger", "joystick": "JoyBtn0"},
+    {"actionBit": "FireSecondary", "bit": 1, "type": "momentary", "key": "X", "vk": 88, "dik": 45, "cockpitNode": "STICK_GRIP", "stickControl": "secondary", "joystick": "JoyBtn1", "remaps": ["Ctrl"]},
+    {"actionBit": "Afterburner", "bit": 2, "type": "momentary", "key": "Tab", "vk": 9, "dik": 15, "cockpitNode": "BTN_AFTERBURNER"},
+    {"actionBit": "MatchSpeed", "bit": 3, "type": "momentary", "key": "9", "vk": 57, "dik": 10, "cockpitNode": "BTN_MATCH_SPEED", "remaps": ["M"]},
+    {"actionBit": "TargetNearest", "bit": 4, "type": "momentary", "key": ".", "vk": 190, "dik": 52, "cockpitNode": "BTN_TARGET_NEAREST", "command": "Nearest enemy", "remaps": ["E"]},
+    {"actionBit": "TargetReticle", "bit": 5, "type": "momentary", "key": "Enter", "vk": 13, "dik": 28, "cockpitNode": "BTN_TARGET_RETICLE", "command": "Boresight / accept clearance", "stickControl": "boresight", "joystick": "JoyBtn2", "remaps": ["T"]},
+    {"actionBit": "TargetHostile", "bit": 6, "type": "momentary", "key": "/", "vk": 191, "dik": 53, "cockpitNode": null, "command": "Cycle enemy targets"},
+    {"actionBit": "CyclePrimary", "bit": 7, "type": "momentary", "key": "1", "vk": 49, "dik": 2, "cockpitNode": "BTN_CYCLE_PRIMARY", "remaps": ["W", ";"]},
+    {"actionBit": "CycleSecondary", "bit": 8, "type": "momentary", "key": "2", "vk": 50, "dik": 3, "cockpitNode": "BTN_CYCLE_SECONDARY", "remaps": ["S", "'"]},
+    {"actionBit": "Chaff", "bit": 9, "type": "momentary", "key": "C", "vk": 67, "dik": 46, "cockpitNode": "BTN_CHAFF"},
+    {"actionBit": "Autopilot", "bit": 10, "type": "toggle", "key": "A", "vk": 65, "dik": 30, "cockpitNode": "BTN_AUTOPILOT"},
+    {"actionBit": "Comms", "bit": 11, "type": "toggle", "key": "F9", "vk": 120, "dik": 67, "cockpitNode": "BTN_COMMS", "command": "Wingman commands", "remaps": ["F1", "Shift+C"]},
+    {"actionBit": "NavMap", "bit": 12, "type": "toggle", "key": "F4", "vk": 115, "dik": 62, "cockpitNode": "BTN_NAVMAP", "remaps": ["N"]},
+    {"actionBit": "SlideLeft", "bit": 13, "type": "momentary", "key": "S", "vk": 83, "dik": 31, "cockpitNode": null, "command": "Strafe left (multiplayer upgrade)"},
+    {"actionBit": "SlideRight", "bit": 14, "type": "momentary", "key": "D", "vk": 68, "dik": 32, "cockpitNode": null, "command": "Strafe right (multiplayer upgrade)"},
+    {"actionBit": "SlideUp", "bit": 15, "type": "momentary", "key": null, "vk": null, "dik": null, "cockpitNode": null, "command": "No retail vertical strafe"},
+    {"actionBit": "SlideDown", "bit": 16, "type": "momentary", "key": null, "vk": null, "dik": null, "cockpitNode": null, "command": "No retail vertical strafe"},
+    {"actionBit": "RecenterVr", "bit": 17, "type": "vr_local", "key": null, "vk": null, "dik": null, "cockpitNode": "BTN_RECENTER"},
+    {"actionBit": "CycleComfortMode", "bit": 18, "type": "vr_local", "key": null, "vk": null, "dik": null, "cockpitNode": "BTN_COMFORT_MODE"},
+    {"actionBit": "PauseMenu", "bit": 19, "type": "toggle", "key": "Pause", "vk": 19, "dik": 197, "cockpitNode": null, "remaps": ["Esc"], "warning": "Esc can exit flight."},
+    {"actionBit": "ReverseThrust", "bit": 20, "type": "momentary", "key": "Z", "vk": 90, "dik": 44, "cockpitNode": null},
+    {"actionBit": "FullThrottle", "bit": 21, "type": "momentary", "key": "Backspace", "vk": 8, "dik": 14, "cockpitNode": null},
+    {"actionBit": "ZeroThrottle", "bit": 22, "type": "momentary", "key": "0", "vk": 48, "dik": 11, "cockpitNode": null},
+    {"actionBit": "TargetNext", "bit": 23, "type": "momentary", "key": "]", "vk": 221, "dik": 27, "cockpitNode": null},
+    {"actionBit": "TargetPrev", "bit": 24, "type": "momentary", "key": "[", "vk": 219, "dik": 26, "cockpitNode": null}
+  ]
+}

@@ -1,0 +1,13 @@
+/build/
+/out/
+/.local/
+/.vr-config.json
+/.vs/
+/CMakeUserPresets.json
+*.user
+*.pdb
+!/release/**/*.pdb
+__pycache__/
+*.pyc
+*.blend[0-9]*
+/cockpits/dist/*.png
