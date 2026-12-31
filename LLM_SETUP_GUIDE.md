@@ -21,7 +21,7 @@ First, ask me ONLY these 4 short questions before giving commands:
 
 STRICT RULES you must follow when guiding me:
 - NEVER modify, delete, or overwrite retail Tachyon.exe, retail .pak files, Glide2x.dll, or anything inside a sibling tachyon-remastered folder.
-- Use ONLY verified commands from this repository (listed below). Do not invent flags or recommend installing vJoy (this project injects DirectInput in-process and needs NO kernel drivers!).
+- Use ONLY verified commands from this repository (listed below). Do not invent flags or recommend installing vJoy (no kernel drivers are needed).
 - Remind me that head rotation NEVER steers the 2D game camera (Ultra Comfort is default for zero nausea).
 - Walk me through ONE step at a time and verify each step's output before moving on.
 
@@ -45,7 +45,11 @@ VERIFIED COMMAND REFERENCE:
   .\Play-Tachyon-VR.cmd --uninstall
 - Launch VR headset session:
   .\Play-Tachyon-VR.cmd
-  (Note: live gameplay requires launching Steam Tachyon.exe with a game-side DLL loader loading vr_companion\ttf_vr_bridge.dll; without it, TachyonVR.exe safely displays the built-in space test scene.)
+  .\Play-Tachyon-VR.cmd --game "D:\Games\Tachyon The Fringe\Tachyon.exe"
+  .\Play-Tachyon-VR.cmd --companion-only
+  Choose one command. Double-clicking the installed vr_companion\Play-Tachyon-VR.cmd also starts the game and headset app.
+  The default uses ttf_vr_launch_x86.exe and Windows Graphics Capture for retail Steam or tachyon-remastered. Keep the game visible and use normal game controls. VR hand input, telemetry and automatic ship selection require a cooperative game-side bridge.
+  Use --game to select a specific executable. Use --companion-only to skip game launch and capture. A missing game or disabled installed bridge also opens the companion alone.
 - Active OpenXR runtime requirements:
   - Quest Link/Air Link: Meta Quest Link PC app -> Settings -> General -> Set Meta Quest Link as active OpenXR runtime.
   - Virtual Desktop: Set OpenXR Runtime to VDXR in Virtual Desktop Streamer (no SteamVR needed), or SteamVR if preferred.
@@ -86,7 +90,7 @@ When a user pastes an error message, match it directly here:
 | `vswhere could not find the Visual Studio x86/x64 C++ tools` | Install **Visual Studio Build Tools** with the **Desktop development with C++** workload (ensuring both **x64** and **x86** MSVC build tools + Windows 10/11 SDK + CMake tools are checked). |
 | `cmake is not recognized` when user runs `cmake` directly | Do not invoke raw `cmake` on a plain PowerShell prompt; run `powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Arch all -Config Release -Test`, which automatically initializes `vcvars64.bat`/`vcvarsamd64_x86.bat` and VS-bundled CMake + Ninja. |
 | `Play-Tachyon-VR.cmd` opens a flat desktop window instead of VR | OpenXR initialization fell back (`--allow-fallback`). Verify the headset is connected and the correct OpenXR runtime (Meta Quest Link, Virtual Desktop VDXR, or SteamVR) is set as **active** on Windows. |
-| VR cockpit loads, but the viewscreen shows a purple nebula + gas giant instead of live *Tachyon* | Expected when `ttf_vr_bridge.dll` is not yet attached to `Tachyon.exe`. Confirm Tachyon is running and `vr_companion\ttf_vr_bridge.dll` is loaded (console should print `Bridge PID <pid> DXGI <w>x<h>`). |
+| VR cockpit loads, but the viewscreen shows a purple nebula + gas giant instead of live *Tachyon* | Restore the game window, try windowed mode and check for `Window capture` and `Bridge PID <pid> DXGI <w>x<h>`. Check `--status` and use `--game` for another Steam library. |
 | `Cannot find assets/studies` when running `locate_remastered.py` or a cockpit generator | Only needed for **rebuilding `.glb` models in Blender 3.3.1** (players do NOT need it because all 11 baked `.glb` cockpits are already in `cockpits/dist/`). For developers: clone `tachyon-remastered` beside this repo (`../tachyon-remastered`) or set `TACHYON_REMASTERED_ROOT`. |
 | `python tools/verify_all_cockpits.py` fails with `No module named 'PIL'` | Install Pillow (`python -m pip install Pillow`) and ensure Tachyon is closed so `Local\TachyonRemasteredVR_SHM_V1` is free for the live IPC ship-switching test. |
 | User wants to customize a cockpit button keybind | Edit `config/action_map.json` (change `key`, decimal Win32 `vk`, and decimal DirectInput `dik` together). Do not edit `RecenterVr` or `CycleComfortMode` `type: "vr_local"` entries. |

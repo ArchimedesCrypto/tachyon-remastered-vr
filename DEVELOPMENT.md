@@ -9,7 +9,9 @@ Technical reference for building, testing, extending, and baking 3D VR cockpits 
 
 ## 1. System Architecture (32-bit Sim + 64-bit OpenXR Sidecar)
 
-Retail `Tachyon.exe` is a 32-bit x86 binary. Rather than modifying or decompiling `Tachyon.exe`, we run a clean two-process **Sidecar Architecture**:
+The default launcher starts 32-bit `Tachyon.exe` and a Windows Graphics Capture worker. The worker publishes a shared DXGI texture to the 64-bit companion. This mode provides video with normal game controls.
+
+The diagram shows the separate **in-process bridge mode** for a cooperative host that starts the DLL. In this mode the game publishes directly to the companion.
 
 ```text
 ┌──────────────────────────────────────────────────────────┐
@@ -61,6 +63,7 @@ tachyon-remastered-vr/
 │   ├── action_map.json         # 25 retail TACHMAN.PDF key/DIK/joystick bindings
 │   └── comfort_presets.json    # ultra_comfort, balanced_pod, immersion
 ├── bridge_x86/                 # 32-bit x86 game bridge DLL (ttf_vr_bridge.dll)
+│   ├── vr_launcher.cpp         # Game discovery, process launch and Windows Graphics Capture
 │   ├── dllmain.cpp             # SwapBuffers IAT hook, IPC loop, exported telemetry API
 │   ├── frame_capture.cpp/.h    # WGL_NV_DX_interop2 zero-copy DXGI export + fallback
 │   ├── state_probe.cpp/.h      # 11-ship pillars.h material/PAK detector & MFD UV crops
@@ -114,7 +117,7 @@ tachyon-remastered-vr/
 ### Build & Test Commands (PowerShell 5.1+)
 
 ```powershell
-# 1. Build BOTH x64 (TachyonVR.exe) and x86 (ttf_vr_bridge.dll) in Release + run all CTests
+# 1. Build BOTH x64 (TachyonVR.exe) and x86 (ttf_vr_bridge.dll and ttf_vr_launch_x86.exe) in Release + run all CTests
 powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Arch all -Config Release -Test
 
 # Optional: Debug builds or single-arch builds
@@ -133,6 +136,16 @@ python tools/installer.py --self-test
 # 5. Full 5-gate 11-ship visual, schema, preset, live IPC switch & clean-room audit
 python tools/verify_all_cockpits.py --out .local/wave7_audit
 ```
+
+### Launch and capture
+
+Run `.\Play-Tachyon-VR.cmd` from the checkout or the installed `vr_companion` folder. Use `--game "D:\Games\Tachyon The Fringe\Tachyon.exe"` to select retail Steam or a folder with Remastered installed. Use `--companion-only` to start just `TachyonVR.exe --allow-fallback`.
+
+`ttf_vr_launch_x86.exe` looks one directory up, then checks the Steam registry and standard install roots. It sets the working directory to the executable's parent. Arguments after `--` are forwarded to the child. The default launcher returns after starting a capture worker. Use `--wait-exit` to capture in the foreground and forward the child's exit code. Use `--attach-pid PID` for window capture from a running 32-bit `Tachyon.exe`. Window capture requires Windows 10 1903+ and a visible, capturable window. The IPC producer PID identifies the worker. Ship ID and game mode stay unknown.
+
+`--bridge DLL` selects the path advertised to cooperative child hosts through `TTF_VR_BRIDGE_PATH`. The launcher checks the file and respects the installed disabled state. A cooperative host must load the DLL and call `TtfVrBridgeStart` outside the loader lock before opening its window. The bridge prefers DLL-relative `config\action_map.json`, then the working directory. It checks for Glide immediately and every 100 ms until hooked. Early frames can precede the first successful poll. Call `TtfVrBridgeStop` on the render thread before destroying the GL context or unloading the bridge. Use one producer per session.
+
+`test_bridge_launcher` passes the DLL path as an argument to the existing cooperative hidden OpenGL host. The host loads the DLL and checks swap capture, IPC, pixel orientation, and shutdown. This test does not exercise Windows Graphics Capture or a retail game.
 
 Pinned x64 CMake dependencies (fetched automatically with SHA-256 verification on first configure):
 - Khronos **OpenXR-SDK** `release-1.1.43` (static loader)

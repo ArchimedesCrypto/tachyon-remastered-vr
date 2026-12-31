@@ -4,12 +4,22 @@ if /i "%~1"=="--help" goto help
 if /i "%~1"=="/?" goto help
 for %%A in (status install verify disable enable uninstall self-test) do if /i "%~1"=="--%%A" goto installer
 
+set "game="
+if /i "%~1"=="--game" if not "%~2"=="" set "game=%~f2"
 pushd "%~dp0" || exit /b 1
 set "runtime="
+set "bridgeDir="
+for %%D in (. vr_companion) do if not defined runtime if exist "%%D\TachyonVR.exe" (
+    cd /d "%%D"
+    set "runtime=.\TachyonVR.exe"
+    set "bridgeDir=."
+)
 for %%C in (release debug) do if not defined runtime if exist "build\x64-%%C\runtime_x64\TachyonVR.exe" set "runtime=build\x64-%%C\runtime_x64\TachyonVR.exe"
-if not defined runtime if exist "TachyonVR.exe" set "runtime=TachyonVR.exe"
+for %%C in (release debug) do if not defined bridgeDir if exist "build\x86-%%C\bridge_x86\ttf_vr_launch_x86.exe" set "bridgeDir=build\x86-%%C\bridge_x86"
 if not defined runtime goto build
 if "%~1"=="" goto headset
+if /i "%~1"=="--companion-only" if "%~2"=="" goto companion
+if defined game if "%~3"=="" goto headset
 set "mode=flight"
 if /i "%~1"=="--mock-hmd" goto preview
 if /i "%~1"=="--starbase" (
@@ -19,13 +29,33 @@ if /i "%~1"=="--starbase" (
 goto invalid
 
 :headset
+if not defined bridgeDir goto missing
+if exist "%bridgeDir%\ttf_vr_bridge.dll.disabled" (
+    echo Bridge disabled. Run --enable from the source checkout to restore game launch.
+    goto companion
+)
+if not exist "%bridgeDir%\ttf_vr_bridge.dll" goto missing
+if not exist "%bridgeDir%\ttf_vr_launch_x86.exe" goto missing
+if defined game (
+    "%bridgeDir%\ttf_vr_launch_x86.exe" --game "%game%"
+) else (
+    "%bridgeDir%\ttf_vr_launch_x86.exe"
+)
+if "%errorlevel%"=="3" (
+    echo No game found. Starting the companion on its own.
+    goto companion
+)
+if errorlevel 1 goto failed
+goto companion
+
+:missing
+echo Missing x86 launcher or bridge. Run --status from the checkout. Starting the companion only.
+:companion
 echo Starting Tachyon VR with OpenXR. A desktop preview opens if OpenXR is unavailable.
 echo Quest Link or Air Link: connect in Meta Quest Link and select Meta OpenXR.
 echo Virtual Desktop: connect to the PC with VDXR or SteamVR selected.
 echo SteamVR: start SteamVR and make it the active OpenXR runtime.
-echo For live play, launch Tachyon.exe from Steam with your x86 bridge loader.
-echo This launcher starts only the companion. A test pattern means no live frames yet.
-if exist "ttf_vr_bridge.dll.disabled" echo The installed bridge is disabled. Run --enable from the source checkout.
+echo A test pattern means no live frames yet.
 "%runtime%" --allow-fallback
 goto done
 
@@ -86,7 +116,9 @@ call :help
 exit /b 2
 
 :help
-echo Play-Tachyon-VR.cmd                         OpenXR with desktop fallback
+echo Play-Tachyon-VR.cmd                         Launch Tachyon and OpenXR with desktop fallback
+echo Play-Tachyon-VR.cmd --game "PATH\Tachyon.exe"   Select retail or Remastered
+echo Play-Tachyon-VR.cmd --companion-only        Skip game launch and window capture
 echo Play-Tachyon-VR.cmd --mock-hmd [--ship NAME] [--preset NAME] [--screenshot FILE.png]
 echo Play-Tachyon-VR.cmd --starbase              Hangar and laser preview
 echo Ships: orion mako phoenix mace warhammer poseidon pegasus archangel cutlass battleaxe claymore

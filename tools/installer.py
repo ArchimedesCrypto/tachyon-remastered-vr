@@ -19,6 +19,7 @@ from locate_remastered import REPO_ROOT, SHIP_MANIFEST  # noqa: E402
 BUNDLE = "vr_companion"
 MANIFEST = "tachyon_vr_manifest.json"
 BRIDGE = "ttf_vr_bridge.dll"
+BRIDGE_LAUNCHER = "ttf_vr_launch_x86.exe"
 DISABLED = BRIDGE + ".disabled"
 RUNTIME = "TachyonVR.exe"
 LAUNCHER = "Play-Tachyon-VR.cmd"
@@ -79,6 +80,7 @@ def sources(config):
     files = {
         RUNTIME: build / f"x64-{suffix}/runtime_x64" / RUNTIME,
         BRIDGE: build / f"x86-{suffix}/bridge_x86" / BRIDGE,
+        BRIDGE_LAUNCHER: build / f"x86-{suffix}/bridge_x86" / BRIDGE_LAUNCHER,
     }
     for name in (LAUNCHER, *CONFIGS, *SHIPS, HANGAR, *GLOVES):
         files[name] = REPO_ROOT / name
@@ -134,7 +136,7 @@ def check_path(path):
     return True
 
 
-def validate_names(names, enabled):
+def validate_names(names, enabled, version=2):
     required = {
         BRIDGE if enabled else DISABLED,
         RUNTIME,
@@ -144,6 +146,9 @@ def validate_names(names, enabled):
         HANGAR,
         *GLOVES,
     }
+    # Preserve verify, disable and uninstall for bundles predating the launcher.
+    if version == 2:
+        required.add(BRIDGE_LAUNCHER)
     if not required.issubset(names) or any(
         not re.fullmatch(r"cockpits/dist/[\w-]+\.glb", name)
         for name in set(names) - required
@@ -157,7 +162,7 @@ def read_state(folder):
     state = json.loads((folder / MANIFEST).read_text(encoding="utf-8"))
     if (
         not isinstance(state, dict)
-        or state.get("version") != 1
+        or state.get("version") not in (1, 2)
         or type(state.get("enabled")) is not bool
     ):
         raise ValueError("Invalid VR manifest")
@@ -168,7 +173,7 @@ def read_state(folder):
             for value in hashes.values()
         ):
             raise ValueError(f"Invalid {key} hashes")
-    validate_names(state["files"], state["enabled"])
+    validate_names(state["files"], state["enabled"], state["version"])
     for name in (*DIRECTORIES, *state["files"]):
         check_path(folder / name)
     return state
@@ -182,7 +187,7 @@ def install(game, files):
     missing = [str(path) for path in files.values() if not path.is_file()]
     if missing:
         raise ValueError("Missing required files: " + ", ".join(missing))
-    state = {"version": 1, "enabled": True, "protected": protected(game), "files": {}}
+    state = {"version": 2, "enabled": True, "protected": protected(game), "files": {}}
     # Exclusive creates only. Roll back our own files if a copy or manifest write fails.
     with ExitStack() as rollback:
         for path in (folder, *(folder / name for name in DIRECTORIES)):
@@ -278,7 +283,8 @@ def status(game):
     for config in ("Release", "Debug"):
         files = sources(config)
         print(
-            f"{config}: {RUNTIME} {mark(files[RUNTIME])}, {BRIDGE} {mark(files[BRIDGE])}"
+            f"{config}: {RUNTIME} {mark(files[RUNTIME])}, {BRIDGE} {mark(files[BRIDGE])}, "
+            f"{BRIDGE_LAUNCHER} {mark(files[BRIDGE_LAUNCHER])}"
         )
     print(f"Cockpits: {sum(files[name].is_file() for name in SHIPS)}/{len(SHIPS)}")
     print(f"Starbase hangar: {mark(files[HANGAR])}")
@@ -291,6 +297,7 @@ def status(game):
     result = "not_installed"
     if game and check_path(game / BUNDLE):
         result = "installed" if read_state(game / BUNDLE)["enabled"] else "disabled"
+        print(f"Installed {BRIDGE_LAUNCHER}: {mark(game / BUNDLE / BRIDGE_LAUNCHER)}")
     print("VR state:", result)
 
 
@@ -334,6 +341,7 @@ def self_test(config):
                     folder = game / BUNDLE
                     if (
                         read_state(folder)["enabled"] != enabled
+                        or digest(folder / BRIDGE_LAUNCHER) != digest(files[BRIDGE_LAUNCHER])
                         or (folder / BRIDGE).is_file() != enabled
                         or (folder / DISABLED).is_file() == enabled
                     ):

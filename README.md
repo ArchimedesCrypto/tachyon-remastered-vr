@@ -8,6 +8,8 @@
 
 **Sit inside all 11 flyable starfighters from *Tachyon: The Fringe* in 6-DoF PCVR** — sealed 360° *Star Wars: Squadrons*-style cockpits with Cycles-baked PBR finishes, faction logos & liveries, interactive *VTOL VR*-style virtual controls, physical HOTAS passthrough, and a comfort-first curved panoramic viewscreen.
 
+**One-click window capture for retail Steam and `tachyon-remastered` (4K OpenGLide).** After building or installing, double-click `Play-Tachyon-VR.cmd` to start the game and VR companion. The x86 launcher shares the visible game window through Windows Graphics Capture. No game files are patched and no vJoy driver is needed. Use your normal game controls. VR hand input and automatic ship detection require a host that loads the bridge DLL.
+
 > **Using an AI assistant (ChatGPT, Claude, Gemini, Cursor, Codex)?**
 > Copy-paste our ready-made prompt in **[LLM_SETUP_GUIDE.md](LLM_SETUP_GUIDE.md)** and your AI will walk you through setup, headset runtime selection, control remapping, and troubleshooting step by step.
 >
@@ -55,7 +57,7 @@ Fast 360° rolling space dogfights can trigger VR nausea if the whole world spin
 ## 5-Minute Gamer Setup
 
 ### What You Need
-- **Windows 10/11 (64-bit)** with a Direct3D 11 GPU.
+- **Windows 10 (1903+) or Windows 11 (64-bit)** with a Direct3D 11 GPU.
 - A **legally owned copy of *Tachyon: The Fringe*** (Steam) — optionally paired with the sibling `tachyon-remastered` 4K mod.
 - Any PCVR OpenXR headset (**Meta Quest 2 / 3 / Pro** via Quest Link, Air Link, or Virtual Desktop; **Valve Index / Vive / Bigscreen Beyond** via SteamVR; or **WMR**).
 - *(Optional)* A desktop monitor alone works too using `--mock-hmd` mode to preview any ship without a headset!
@@ -88,11 +90,21 @@ Open **PowerShell** in this repository folder and run:
 | **Valve Index / SteamVR Headsets** | Launch **SteamVR**, confirm headset & controllers are tracking, and verify **SteamVR** is the active OpenXR runtime under **SteamVR Settings → OpenXR**. |
 
 ### Step 3 — Launch in VR
-Double-click **`Play-Tachyon-VR.cmd`** (or run `.\Play-Tachyon-VR.cmd` in PowerShell).
+Double-click **`Play-Tachyon-VR.cmd`**. The launcher checks the parent of the installed bundle for `Tachyon.exe`, then standard Steam locations. It starts the game in its own directory so the installed renderer and data files are used. Keep the game window visible. If you see a blank feed in exclusive fullscreen, try windowed mode.
 
-1. Sit comfortably facing forward with room to reach the left throttle and right console.
-2. Poke the backlit **CTR** (`Recenter`) button on your lower-right console (or press your controller menu button to open the Calibration Menu).
-3. **Connecting Live Gameplay:** `TachyonVR.exe` is the 64-bit OpenXR companion. For live gameplay frames and controls, stage the non-destructive sidecar bundle alongside your Steam install:
+```powershell
+# Select a different Steam library or a specific Remastered installation
+.\Play-Tachyon-VR.cmd --game "D:\Games\Tachyon The Fringe\Tachyon.exe"
+
+# Start only the headset app, for example when a bridge is already running
+.\Play-Tachyon-VR.cmd --companion-only
+```
+
+If the game is missing or the installed bridge is disabled, the companion still opens. The space scene appears until live frames arrive. If OpenXR is unavailable, the companion opens on the desktop. Sit facing forward and press **CTR** to recenter.
+
+### Optional sidecar installation
+
+From the source checkout, run these commands after building both architectures.
 
 ```powershell
 python tools/installer.py --status
@@ -100,13 +112,15 @@ python tools/installer.py --install --config Release
 python tools/installer.py --verify
 ```
 
-This creates an isolated `vr_companion\` folder inside your Tachyon directory without modifying `Tachyon.exe`, retail `.pak` files, or `tachyon-remastered`. Point your game-side DLL loader at `vr_companion\ttf_vr_bridge.dll`, launch Tachyon from Steam, and run `vr_companion\Play-Tachyon-VR.cmd`.
+For a custom location, add `--game-dir "D:\Games\Tachyon The Fringe"` to each installer command. Run **`vr_companion\Play-Tachyon-VR.cmd`** from the resulting folder. The bundle includes `ttf_vr_launch_x86.exe`, the bridge, the runtime, settings and cockpit assets. From the checkout, use `--disable` to skip game launch in that bundle, `--enable` to restore it, or `--uninstall` to remove managed files.
 
-> Want to switch back to flatscreen anytime? Run `.\Play-Tachyon-VR.cmd --disable` (or `--uninstall` to remove the `vr_companion\` folder cleanly with zero residue).
+Window capture shows the whole game window, including the original cockpit. A host with the in-process bridge can crop the view and report telemetry. The [optional upstream Remastered hook](docs/remastered-bridge-spec.md) proposes suppressing the painted 2D canopy for an uncropped forward view.
 
 ---
 
 ## Flying Controls (VR Hands, Physical HOTAS, or Both!)
+
+The following game controls require a host that starts `ttf_vr_bridge.dll`. With window capture, fly using the game's normal keyboard, mouse or physical controller.
 
 Switch modes anytime in the in-VR Calibration Menu (left controller **Menu** button):
 
@@ -127,8 +141,8 @@ All cockpit buttons and stick actions map to retail *Tachyon: The Fringe* defaul
 
 | Symptom | Fix |
 |---|---|
-| Opens in a desktop window instead of your headset | No active OpenXR runtime was detected. Make sure Quest Link / Virtual Desktop (VDXR) / SteamVR is running and set as the active OpenXR runtime, then relaunch `Play-Tachyon-VR.cmd`. |
-| You see the built-in space nebula test scene instead of the live game | `TachyonVR.exe` is waiting for `ttf_vr_bridge.dll` inside `Tachyon.exe`. Make sure Tachyon is running with `ttf_vr_bridge.dll` loaded (check the console for `Bridge PID ... DXGI`). |
+| Opens in a desktop window instead of your headset | No active OpenXR runtime was detected. Set Quest Link, Virtual Desktop (VDXR) or SteamVR as the active OpenXR runtime. If the game and capture are still running, reopen with `--companion-only`. |
+| You see the built-in space nebula test scene instead of the live game | Check the game path, restore the game window, and look for `Window capture` and `Bridge PID ... DXGI` in the console. Use `--game` for a nonstandard library. |
 | You feel seated too high, low, or off-center | Relax your shoulders looking straight ahead and poke **CTR** (`BTN_RECENTER`) on the lower-right button bank, or open the Calibration Menu. |
 | Want less motion or a smaller/larger screen | Poke **CFT** (`BTN_COMFORT_MODE`) to cycle **Ultra Comfort → Balanced Pod → Immersion**, or adjust screen distance and curvature live inside the Calibration Menu. |
 

@@ -2,8 +2,11 @@
 #include "state_probe.h"
 #include "dinput_inject.h"
 
+#include <atomic>
 #include <cstring>
+#include <filesystem>
 #include <mutex>
+#include <thread>
 
 // Keep the stdcall ABI and also provide plain GetProcAddress names on x86.
 #pragma comment(linker, "/export:TtfVrBridgeStart=_TtfVrBridgeStart@4")
@@ -17,6 +20,7 @@ using namespace ttf::vr;
 using namespace ttf::vr::bridge;
 
 BOOL WINAPI onSwap(HDC dc);
+HMODULE gSelfModule{};
 
 // Only replace a GDI import that still points at the system function. This
 // also handles images without an original thunk table and leaves other hooks alone.
@@ -122,16 +126,48 @@ struct Bridge {
     FrameObservation telemetry{};
     ShipId ship = ShipId::None;
     GameMode mode = GameMode::Unknown;
+    std::atomic_bool stopping{};
+    HANDLE wake{};
+    std::thread watcher;
 
     ~Bridge() {
+        stopping.store(true);
+        if (wake) SetEvent(wake);
+        if (watcher.joinable()) watcher.join();
+        if (wake) CloseHandle(wake);
         host.remove();
         glide.remove();
         injector.removeHooks();
     }
 
     bool patchImports() {
-        const bool exe = host.install(nullptr);
-        return glide.install(L"glide2x.dll") || exe;
+        host.install(nullptr);
+        return glide.install(L"glide2x.dll");
+    }
+
+    bool startCapture() {
+        if (patchImports()) return true;
+        wake = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        if (!wake) return false;
+        // Only this thread touches the patches until Stop joins it. Never
+        // take the presentation mutex here, since Stop holds it while joining.
+        watcher = std::thread([this] {
+            while (WaitForSingleObject(wake, 100) == WAIT_TIMEOUT && !stopping.load())
+                if (patchImports()) break;
+        });
+        return true;
+    }
+
+    void loadBindings() {
+        constexpr auto relative = L"config\\action_map.json";
+        std::wstring path(32768, L'\0');
+        const DWORD length = GetModuleFileNameW(gSelfModule, path.data(), static_cast<DWORD>(path.size()));
+        if (length && length < path.size()) {
+            path.resize(length);
+            const auto local = std::filesystem::path(path).parent_path() / relative;
+            if (injector.loadActionMap(local.c_str())) return;
+        }
+        injector.loadActionMap(relative);
     }
 
     void present(HDC dc) {
@@ -217,14 +253,17 @@ extern "C" __declspec(dllexport) int __stdcall TtfVrBridgeStart(HWND optionalHwn
         std::lock_guard lock(guard);
         if (active) {
             if (optionalHwnd) active->target = optionalHwnd;
-            return active->patchImports();
+            return 1;
         }
         auto instance = std::make_unique<Bridge>();
-        if (!instance->mapping.open() || !instance->patchImports()) return 0;
+        if (!instance->mapping.open()) return 0;
         instance->target = optionalHwnd;
         instance->probe.reset();
-        instance->injector.loadActionMap(L"config\\action_map.json");
+        instance->loadBindings();
+        // GL-only hosts have no DirectInput imports. Keep capture and mouse
+        // messages available even when no DirectInput factory was found.
         instance->injector.installHooks(optionalHwnd);
+        if (!instance->startCapture()) return 0;
         active = instance.release();
         return 1;
     } catch (...) {
@@ -268,6 +307,7 @@ extern "C" __declspec(dllexport) uint32_t __stdcall TtfVrBridgeGetCaptureMethod(
     return static_cast<uint32_t>(active ? active->method : CaptureMethod::None);
 }
 
-BOOL WINAPI DllMain(HINSTANCE, DWORD, LPVOID) {
+BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID) {
+    if (reason == DLL_PROCESS_ATTACH) gSelfModule = module;
     return TRUE;
 }
