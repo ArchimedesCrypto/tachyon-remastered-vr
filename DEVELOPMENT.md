@@ -4,6 +4,7 @@ Technical reference for building, testing, extending, and baking 3D VR cockpits 
 
 > Looking for the player-facing setup guide? See **[README.md](README.md)**.
 > Looking for copy-paste AI/LLM setup instructions? See **[LLM_SETUP_GUIDE.md](LLM_SETUP_GUIDE.md)**.
+> Collaborating on development, shaders, or cockpits? Join our **[Development Discord Server](https://discord.gg/ZZjtRbU9t)**.
 
 ---
 

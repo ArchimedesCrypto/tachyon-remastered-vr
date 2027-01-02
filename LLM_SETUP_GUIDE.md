@@ -2,7 +2,7 @@
 
 Want an AI assistant (**ChatGPT, Claude, Gemini, Cursor, Codex, or GitHub Copilot**) to help you install, build, configure, or troubleshoot `tachyon-remastered-vr` on your PC and VR headset?
 
-Copy-paste the matching prompt below straight into your AI chat or coding agent.
+Copy-paste the matching prompt below straight into your AI chat or coding agent. Need human help or want to chat with the dev team? Join our **[Development Discord Server](https://discord.gg/ZZjtRbU9t)**.
 
 ---
 

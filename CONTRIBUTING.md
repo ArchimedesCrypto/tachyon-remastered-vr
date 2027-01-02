@@ -2,6 +2,8 @@
 
 Thank you for helping make *Tachyon: The Fringe* shine in 6-DoF PCVR!
 
+Join our **[Development Discord Server](https://discord.gg/ZZjtRbU9t)** to coordinate features, share cockpit renders, and get dev feedback.
+
 ## Clean-Room & Legal Rules (Strictly Enforced)
 
 1. **Zero Retail Game Assets:** Never commit `Tachyon.exe`, `.pak` archives, `.smk` videos, retail `.wav` audio, or extracted retail textures/models.

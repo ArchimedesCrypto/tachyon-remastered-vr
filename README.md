@@ -5,6 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Windows PCVR](https://img.shields.io/badge/Platform-Windows%20x64%20%2B%20x86-lightgrey.svg)](DEVELOPMENT.md)
 [![OpenXR 1.0/1.1](https://img.shields.io/badge/VR-OpenXR%20(Quest%20%7C%20VD%20%7C%20SteamVR)-green.svg)](#headset-setup)
+[![Discord Dev Server](https://img.shields.io/badge/Discord-Join%20Dev%20Server-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/ZZjtRbU9t)
 
 **Sit inside all 11 flyable starfighters from *Tachyon: The Fringe* in 6-DoF PCVR** — sealed 360° *Star Wars: Squadrons*-style cockpits with Cycles-baked PBR finishes, faction logos & liveries, interactive *VTOL VR*-style virtual controls, physical HOTAS passthrough, and a comfort-first curved panoramic viewscreen.
 
@@ -14,7 +15,7 @@
 > Copy-paste our ready-made prompt in **[LLM_SETUP_GUIDE.md](LLM_SETUP_GUIDE.md)** and your AI will walk you through setup, headset runtime selection, control remapping, and troubleshooting step by step.
 >
 > **Building from source, modding cockpits, or contributing?**
-> Read the **[Developer Guide (DEVELOPMENT.md)](DEVELOPMENT.md)** and **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+> Read the **[Developer Guide (DEVELOPMENT.md)](DEVELOPMENT.md)**, **[CONTRIBUTING.md](CONTRIBUTING.md)**, and join our **[Development Discord Server](https://discord.gg/ZZjtRbU9t)**!
 
 ---
 
@@ -150,6 +151,7 @@ All cockpit buttons and stick actions map to retail *Tachyon: The Fringe* defaul
 
 ## Documentation & Links
 
+- **[Development Discord Server](https://discord.gg/ZZjtRbU9t)** — Join the community & dev team for live setup help, VR comfort feedback, cockpit modding, and development updates.
 - **[LLM_SETUP_GUIDE.md](LLM_SETUP_GUIDE.md)** — Copy-paste AI assistant instructions to help anyone install, build, and troubleshoot effortlessly.
 - **[DEVELOPMENT.md](DEVELOPMENT.md)** — Architecture, dual-arch C++20 CMake builds, Blender 3.3.1 Cycles PBR baking pipeline, and automated verification.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — Clean-room rules, PR checklist, and how to contribute.
